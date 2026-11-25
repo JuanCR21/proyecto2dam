@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liga Imperium · Comprobación de la API</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    li { margin: .3rem 0; }
+    .ok { color: #1a7f37; } .ko { color: #c62828; }
+    pre { background: #f3f3f3; padding: .75rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Comprobación de la API</h1>
+  <p>T01 · Revisar qué datos devuelve la API y si tienen el formato esperado.</p>
+  <ul id="resultado"></ul>
+  <pre id="muestra"></pre>
+
+  <script>
+    const API = "https://liga-imperium-api.juanchicharro2007.workers.dev";
+    const lista = document.getElementById("resultado");
+
+    function anota(ok, texto) {
+      const li = document.createElement("li");
+      li.className = ok ? "ok" : "ko";
+      li.textContent = (ok ? "✔ " : "✘ ") + texto;
+      lista.appendChild(li);
+    }
+
+    async function comprobar() {
+      try {
+        const ping = await fetch(`${API}/ping`);
+        anota(ping.ok, `/ping responde (HTTP ${ping.status})`);
+      } catch (e) {
+        anota(false, "/ping no responde: " + e.message);
+        return;
+      }
+
+      let datos;
+      try {
+        const r = await fetch(`${API}/liga`, { cache: "no-store" });
+        anota(r.ok, `/liga responde (HTTP ${r.status})`);
+        if (!r.ok) return;
+        datos = await r.json();
+      } catch (e) {
+        anota(false, "/liga falla: " + e.message);
+        return;
+      }
+
+      anota(!!datos.seasons, "Tiene el campo seasons");
+      const temporada = datos.seasons && datos.seasons[datos.currentSeason];
+      anota(!!temporada, `Existe la temporada actual (${datos.currentSeason})`);
+      if (!temporada) return;
+
+      anota(Object.keys(temporada.teams || {}).length > 0,
+            `Participantes (teams): ${Object.keys(temporada.teams || {}).length}`);
+      anota(Array.isArray(temporada.history),
+            `Jornadas jugadas (history): ${(temporada.history || []).length}`);
+      anota(!!temporada.currentJornada, "Hay jornada en curso (currentJornada)");
+
+      const filas = Object.values(temporada.standings || {});
+      const campos = ["pts", "pj", "g", "e", "p", "gf", "gc"];
+      const completas = filas.length > 0 &&
+        filas.every(f => campos.every(c => typeof f[c] === "number"));
+      anota(completas, "Cada fila de standings tiene pts, pj, g, e, p, gf, gc");
+
+      const primer = (temporada.history || [])[0];
+      document.getElementById("muestra").textContent =
+        "Ejemplo de partido (history[0].matches[0]):\n" +
+        JSON.stringify(primer && primer.matches[0], null, 2);
+    }
+
+    comprobar();
+  </script>
+</body>
+</html>
