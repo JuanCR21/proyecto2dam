@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liga Imperium Fantasy</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #ccc; padding: .3rem .5rem; text-align: center; }
+    td:first-child, th:first-child { text-align: left; }
+    #error { color: #c62828; }
+  </style>
+</head>
+<body>
+  <h1>Liga Imperium Fantasy</h1>
+  <p id="error"></p>
+  <p id="estado">Cargando datos…</p>
+
+  <h2>Participantes</h2>
+  <ul id="equipos"></ul>
+
+  <h2>Jornada en curso</h2>
+  <ul id="jornada"></ul>
+
+  <h2>Clasificación (sin ordenar todavía)</h2>
+  <table>
+    <thead>
+      <tr><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>PTS</th></tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+  </table>
+
+  <script src="loader.js"></script>
+  <script>
+    function crea(etiqueta, texto) {
+      const el = document.createElement(etiqueta);
+      el.textContent = texto;
+      return el;
+    }
+
+    window.LIGA_READY.then(data => {
+      const temporada = data.seasons[data.currentSeason];
+      document.getElementById("estado").textContent =
+        `${temporada.label} · ${temporada.history.length} jornadas jugadas`;
+
+      const equipos = document.getElementById("equipos");
+      for (const [nombre, info] of Object.entries(temporada.teams)) {
+        equipos.appendChild(crea("li", `${nombre} (${info.manager})`));
+      }
+
+      const jornada = document.getElementById("jornada");
+      for (const m of temporada.currentJornada.matches || []) {
+        jornada.appendChild(crea("li", `J${temporada.currentJornada.number}: ${m.home} vs ${m.away}`));
+      }
+
+      const tabla = document.getElementById("tabla");
+      for (const [nombre, f] of Object.entries(temporada.standings)) {
+        const tr = document.createElement("tr");
+        [nombre, f.pj, f.g, f.e, f.p, f.gf, f.gc, f.pts].forEach(v => tr.appendChild(crea("td", v)));
+        tabla.appendChild(tr);
+      }
+    }).catch(err => {
+      document.getElementById("estado").textContent = "";
+      document.getElementById("error").textContent = err.message;
+    });
+  </script>
+</body>
+</html>
