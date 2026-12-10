@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liga Imperium · Pruebas de cálculo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    li { margin: .25rem 0; }
+    .ok { color: #1a7f37; } .ko { color: #c62828; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas de cálculo</h1>
+  <p id="resumen"></p>
+  <ul id="lista"></ul>
+
+  <script src="calc.js"></script>
+  <script src="pruebas.js"></script>
+  <script>
+    const resultados = ejecutarPruebas();
+    const lista = document.getElementById("lista");
+    resultados.forEach(r => {
+      const li = document.createElement("li");
+      li.className = r.ok ? "ok" : "ko";
+      li.textContent = `${r.ok ? "✔" : "✘"} ${r.nombre}`;
+      lista.appendChild(li);
+    });
+    const fallos = resultados.filter(r => !r.ok).length;
+    document.getElementById("resumen").textContent =
+      `${resultados.length - fallos} de ${resultados.length} pruebas correctas`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liga Imperium · Calcular un cruce</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+    label { display: block; margin: .75rem 0 .25rem; }
+    input { padding: .4rem; width: 100%; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: .5rem 1rem; }
+    #resultado { font-size: 1.4rem; margin-top: 1.25rem; }
+    #aviso { color: #c62828; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Calcular un cruce</h1>
+  <label for="pLocal">Puntos fantasy del primer participante</label>
+  <input id="pLocal" type="number" min="0" step="1">
+  <label for="pVisitante">Puntos fantasy del segundo participante</label>
+  <input id="pVisitante" type="number" min="0" step="1">
+  <button id="calcular">Calcular</button>
+
+  <p id="aviso"></p>
+  <p id="resultado"></p>
+
+  <script src="calc.js"></script>
+  <script>
+    const aviso = document.getElementById("aviso");
+    const resultado = document.getElementById("resultado");
+
+    document.getElementById("calcular").addEventListener("click", () => {
+      aviso.textContent = "";
+      resultado.textContent = "";
+
+      const r = resultadoCruce(
+        document.getElementById("pLocal").value,
+        document.getElementById("pVisitante").value
+      );
+
+      if (!r) {
+        aviso.textContent = "Introduce una puntuación válida (número entero, 0 o más) en los dos campos.";
+        return;
+      }
+
+      const texto = { local: "Gana el primer participante", visitante: "Gana el segundo participante", empate: "Empate" };
+      resultado.textContent = `${r.gHome} - ${r.gAway} · ${texto[r.ganador]}`;
+    });
+  </script>
+</body>
+</html>
